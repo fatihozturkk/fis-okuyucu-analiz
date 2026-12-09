@@ -1,5 +1,19 @@
-"""Fiş görüntü ön işleme paketi."""
+"""Fiş görüntü ön işleme, OCR okuma ve alan ayrıştırma paketi."""
 
+from .ocr_reader import (
+    OCRConfig,
+    ReceiptOCRComparison,
+    ReceiptOCRReader,
+    SingleOCRResult,
+)
+from .parser import (
+    ParsedReceipt,
+    extract_date,
+    extract_merchant_and_category,
+    extract_total_amount,
+    parse_receipt_comparison,
+    parse_receipt_text,
+)
 from .preprocessing import (
     PreprocessingConfig,
     PreprocessingResult,
@@ -30,4 +44,14 @@ __all__ = [
     "apply_adaptive_threshold",
     "create_comparison_image",
     "preprocess_receipt",
+    "OCRConfig",
+    "SingleOCRResult",
+    "ReceiptOCRComparison",
+    "ReceiptOCRReader",
+    "ParsedReceipt",
+    "extract_date",
+    "extract_total_amount",
+    "extract_merchant_and_category",
+    "parse_receipt_text",
+    "parse_receipt_comparison",
 ]
