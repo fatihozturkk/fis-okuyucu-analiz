@@ -1,4 +1,4 @@
-"""Fiş Görüntü Ön İşleme, OCR Okuma ve Alan Ayrıştırma - Ana Çalıştırma Betiği (1. ve 2. Aşama).
+"""Fiş Görüntü Ön İşleme, OCR Okuma, Alan Ayrıştırma ve Harcama Analizi - Ana Betik (1–3. Aşama).
 
 1. Aşama:
     `data/samples/` klasöründeki tüm fiş görsellerini ön işler; ara adımları ve
@@ -9,6 +9,11 @@
     OCR çalıştırır; tarih, toplam tutar, işletme ve kategori alanlarını ayrıştırır;
     sonuçları `outputs/ocr_results.json` ve `outputs/ocr_results.csv` dosyalarına
     kaydedip konsolda özet tablo gösterir.
+3. Aşama:
+    2. aşama çıktıları üzerinde veri temizleme ve aykırı tutar ayrıştırma uygular;
+    kategori bazlı harcama, tarih bazlı trend ve ham vs. işlenmiş OCR grafiklerini
+    `outputs/charts/` altına kaydeder; özet raporu `outputs/expense_summary.csv` ve
+    `outputs/expense_summary.json` olarak dışa aktarır.
 """
 
 from __future__ import annotations
@@ -22,6 +27,7 @@ from collections import Counter
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
+from src.analytics import AnalyticsConfig, AnalyticsReport, analyze_expenses
 from src.ocr_reader import OCRConfig, ReceiptOCRComparison, ReceiptOCRReader
 from src.parser import ParsedReceipt, parse_receipt_comparison
 from src.preprocessing import (
@@ -39,6 +45,9 @@ DEFAULT_INPUT_DIR = PROJECT_ROOT / "data" / "samples"
 DEFAULT_OUTPUT_DIR = PROJECT_ROOT / "outputs" / "steps"
 DEFAULT_JSON_OUTPUT = PROJECT_ROOT / "outputs" / "ocr_results.json"
 DEFAULT_CSV_OUTPUT = PROJECT_ROOT / "outputs" / "ocr_results.csv"
+DEFAULT_CHARTS_DIR = PROJECT_ROOT / "outputs" / "charts"
+DEFAULT_SUMMARY_CSV = PROJECT_ROOT / "outputs" / "expense_summary.csv"
+DEFAULT_SUMMARY_JSON = PROJECT_ROOT / "outputs" / "expense_summary.json"
 
 CSV_FIELDNAMES = [
     "filename",
@@ -470,12 +479,69 @@ def run_ocr_and_parse_batch(
     return records, summary
 
 
+def run_analytics_stage(
+    source: Any,
+    charts_dir: Path,
+    summary_csv: Path,
+    summary_json: Path,
+    analytics_config: AnalyticsConfig,
+    logger: logging.Logger,
+) -> AnalyticsReport:
+    """3. Aşama: Harcama analizi, aykırı değer ayrıştırma, özet dosyalar ve PNG grafikler."""
+    logger.info("[3. Aşama] Harcama analizi ve grafik üretimi başlıyor...")
+    report = analyze_expenses(
+        source=source,
+        config=analytics_config,
+        charts_dir=charts_dir,
+        summary_csv_path=summary_csv,
+        summary_json_path=summary_json,
+    )
+
+    ov = report.overview
+    ocr_s = report.ocr_summary
+    sep = "=" * 92
+    print(sep)
+    print("3. AŞAMA - HARCAMA ANALİZİ VE VERİ KALİTESİ ÖZETİ")
+    print(sep)
+    print(
+        f"Geçerli Fiş: {ov['valid_receipt_count']}/{ov['total_receipts']} | "
+        f"Toplam Geçerli Harcama: {ov['total_valid_expense']:,.2f} TL | "
+        f"Ortalama Fiş: {ov['average_valid_expense']:,.2f} TL | "
+        f"Medyan: {ov['median_valid_expense']:,.2f} TL"
+    )
+    print(
+        f"Eksik/Aykırı Kayıtlar: Tutar Eksik={ov['missing_amount_count']} | "
+        f"Aykırı Tutar={ov['outlier_amount_count']} (eşik: {ov['outlier_upper_threshold']} TL) | "
+        f"Tarih Eksik={ov['missing_date_count']} | İşletme Eksik={ov['missing_merchant_count']}"
+    )
+    print(
+        f"OCR Kıyas Özeti: Ort. Karakter Ham={ocr_s['avg_raw_chars']:.1f} vs "
+        f"İşlenmiş={ocr_s['avg_processed_chars']:.1f} ({ocr_s['avg_char_diff']:+.1f} krk) | "
+        f"Seçilen Kaynak: raw={ocr_s['raw_selected_count']}, processed={ocr_s['processed_selected_count']}"
+    )
+    print("-" * 92)
+    print(f"{'Kategori':<18} | {'Fiş':>4} | {'Toplam (TL)':>12} | {'Ortalama (TL)':>13} | {'Pay (%)':>8}")
+    print("-" * 92)
+    for row in report.category_summary_df.to_dict(orient="records"):
+        print(
+            f"{row['category_label']:<18} | {int(row['receipt_count']):>4} | "
+            f"{float(row['total_amount']):>12,.2f} | {float(row['avg_amount']):>13,.2f} | "
+            f"{float(row['share_pct']):>7.2f}%"
+        )
+    print(sep + "\n")
+
+    logger.info("[3. Aşama] Özet CSV kaydedildi : %s", summary_csv)
+    logger.info("[3. Aşama] Özet JSON kaydedildi: %s", summary_json)
+    logger.info("[3. Aşama] Grafikler kaydedildi: %s (%d PNG)", charts_dir, len(report.chart_paths))
+    return report
+
+
 def parse_args() -> argparse.Namespace:
     """Komut satırı parametrelerini ayrıştırır."""
     parser = argparse.ArgumentParser(
         description=(
             "Fiş görüntülerini ön işler (1. Aşama), ham ve işlenmiş görsellerde Türkçe OCR "
-            "uygular ve fiş alanlarını ayrıştırır (2. Aşama)."
+            "uygular ve fiş alanlarını ayrıştırır (2. Aşama), harcama özeti ve grafikler üretir (3. Aşama)."
         )
     )
     parser.add_argument(
@@ -545,7 +611,41 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--skip-ocr",
         action="store_true",
-        help="Yalnızca 1. aşama (ön işleme) çalıştırılır, OCR ve ayrıştırma atlanır.",
+        help="2. aşama (OCR ve ayrıştırma) atlanır; 3. aşama mevcut outputs/ocr_results.* dosyasını kullanır.",
+    )
+    parser.add_argument(
+        "--skip-analytics",
+        action="store_true",
+        help="3. aşama (harcama analizi, özet rapor ve grafik üretimi) atlanır.",
+    )
+    parser.add_argument(
+        "--charts-dir",
+        type=Path,
+        default=DEFAULT_CHARTS_DIR,
+        help="3. aşama grafik PNG çıktı klasörü (varsayılan: outputs/charts).",
+    )
+    parser.add_argument(
+        "--summary-csv",
+        type=Path,
+        default=DEFAULT_SUMMARY_CSV,
+        help="3. aşama harcama özeti CSV yolu (varsayılan: outputs/expense_summary.csv).",
+    )
+    parser.add_argument(
+        "--summary-json",
+        type=Path,
+        default=DEFAULT_SUMMARY_JSON,
+        help="3. aşama harcama özeti JSON yolu (varsayılan: outputs/expense_summary.json).",
+    )
+    parser.add_argument(
+        "--max-valid-amount",
+        type=float,
+        default=5000.0,
+        help="3. aşama analizinde geçerli sayılacak azami fiş tutarı (varsayılan: 5000.0).",
+    )
+    parser.add_argument(
+        "--no-iqr-filter",
+        action="store_true",
+        help="3. aşamada IQR tabanlı otomatik aykırı tutar filtresini devre dışı bırakır.",
     )
     parser.add_argument(
         "--ocr-max-dim",
@@ -562,7 +662,7 @@ def parse_args() -> argparse.Namespace:
 
 
 def main() -> int:
-    """Ana giriş noktası (1. Aşama + 2. Aşama)."""
+    """Ana giriş noktası (1. Aşama + 2. Aşama + 3. Aşama)."""
     logger = configure_logging()
     args = parse_args()
 
@@ -581,7 +681,14 @@ def main() -> int:
         max_image_dim=args.ocr_max_dim,
     )
 
+    analytics_config = AnalyticsConfig(
+        max_valid_amount=args.max_valid_amount,
+        use_iqr_outlier_filter=not args.no_iqr_filter,
+    )
+
     failed_stage1 = 0
+    ocr_records: Optional[List[Dict[str, Any]]] = None
+
     try:
         if not args.skip_preprocessing:
             _, failed_stage1 = run_batch(args.input_dir, args.output_dir, prep_config, logger)
@@ -589,7 +696,7 @@ def main() -> int:
             logger.info("[1. Aşama] --skip-preprocessing seçildi; mevcut outputs/steps/ kullanılacak.")
 
         if not args.skip_ocr:
-            run_ocr_and_parse_batch(
+            ocr_records, _ = run_ocr_and_parse_batch(
                 input_dir=args.input_dir,
                 steps_dir=args.output_dir,
                 json_output=args.json_output,
@@ -597,6 +704,34 @@ def main() -> int:
                 ocr_config=ocr_config,
                 logger=logger,
             )
+        else:
+            logger.info("[2. Aşama] --skip-ocr seçildi; mevcut OCR sonuçları kullanılacak.")
+
+        if not args.skip_analytics:
+            analytics_source: Any = ocr_records
+            if analytics_source is None:
+                if args.json_output.is_file():
+                    analytics_source = args.json_output
+                elif args.csv_output.is_file():
+                    analytics_source = args.csv_output
+                else:
+                    logger.warning(
+                        "[3. Aşama] Analiz için OCR çıktısı bulunamadı (%s / %s). "
+                        "Önce 2. aşamayı çalıştırın.",
+                        args.json_output,
+                        args.csv_output,
+                    )
+                    analytics_source = None
+
+            if analytics_source is not None:
+                run_analytics_stage(
+                    source=analytics_source,
+                    charts_dir=args.charts_dir,
+                    summary_csv=args.summary_csv,
+                    summary_json=args.summary_json,
+                    analytics_config=analytics_config,
+                    logger=logger,
+                )
 
         return 1 if failed_stage1 > 0 else 0
     except Exception as exc:

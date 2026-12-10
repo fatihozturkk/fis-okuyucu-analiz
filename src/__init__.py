@@ -1,5 +1,21 @@
-"""Fiş görüntü ön işleme, OCR okuma ve alan ayrıştırma paketi."""
+"""Fiş görüntü ön işleme, OCR okuma, alan ayrıştırma ve harcama analizi paketi."""
 
+from .analytics import (
+    CATEGORY_LABELS,
+    CATEGORY_ORDER,
+    AnalyticsConfig,
+    AnalyticsReport,
+    analyze_expenses,
+    build_category_chart,
+    build_daily_trend_chart,
+    build_ocr_comparison_chart,
+    clean_receipt_dataframe,
+    compute_category_summary,
+    compute_daily_summary,
+    compute_ocr_improvement_summary,
+    load_receipt_results,
+    save_expense_summary_files,
+)
 from .ocr_reader import (
     OCRConfig,
     ReceiptOCRComparison,
@@ -54,4 +70,18 @@ __all__ = [
     "extract_merchant_and_category",
     "parse_receipt_text",
     "parse_receipt_comparison",
+    "CATEGORY_ORDER",
+    "CATEGORY_LABELS",
+    "AnalyticsConfig",
+    "AnalyticsReport",
+    "load_receipt_results",
+    "clean_receipt_dataframe",
+    "compute_category_summary",
+    "compute_daily_summary",
+    "compute_ocr_improvement_summary",
+    "build_category_chart",
+    "build_daily_trend_chart",
+    "build_ocr_comparison_chart",
+    "save_expense_summary_files",
+    "analyze_expenses",
 ]

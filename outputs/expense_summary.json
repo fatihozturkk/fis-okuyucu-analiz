@@ -1,0 +1,213 @@
+{
+  "overview": {
+    "total_receipts": 28,
+    "valid_receipt_count": 25,
+    "valid_dated_receipt_count": 20,
+    "total_valid_expense": 5838.6,
+    "average_valid_expense": 233.54,
+    "median_valid_expense": 112.25,
+    "min_valid_expense": 5.35,
+    "max_valid_expense": 1258.69,
+    "raw_total_including_outliers": 14038.6,
+    "outlier_upper_threshold": 1299.3,
+    "missing_amount_count": 2,
+    "invalid_amount_count": 0,
+    "outlier_amount_count": 1,
+    "excluded_amount_count": 3,
+    "missing_date_count": 7,
+    "missing_merchant_count": 2,
+    "total_missing_or_flagged_fields": 12
+  },
+  "ocr_improvement_summary": {
+    "total_receipts": 28,
+    "raw_total_chars": 19184,
+    "processed_total_chars": 17600,
+    "avg_raw_chars": 685.1,
+    "avg_processed_chars": 628.6,
+    "avg_char_diff": -56.6,
+    "char_change_pct": -8.26,
+    "avg_raw_lines": 29.1,
+    "avg_processed_lines": 26.8,
+    "avg_line_diff": -2.3,
+    "raw_avg_confidence": 0.5961,
+    "processed_avg_confidence": 0.5494,
+    "processed_char_improved_count": 12,
+    "raw_selected_count": 19,
+    "processed_selected_count": 9,
+    "processed_selected_pct": 32.1
+  },
+  "category_breakdown": [
+    {
+      "category": "diger",
+      "category_label": "Diğer",
+      "receipt_count": 8,
+      "total_amount": 3123.93,
+      "avg_amount": 390.49,
+      "share_pct": 53.5
+    },
+    {
+      "category": "market",
+      "category_label": "Market",
+      "receipt_count": 15,
+      "total_amount": 2194.67,
+      "avg_amount": 146.31,
+      "share_pct": 37.59
+    },
+    {
+      "category": "yemek_kafe",
+      "category_label": "Yemek & Kafe",
+      "receipt_count": 2,
+      "total_amount": 520.0,
+      "avg_amount": 260.0,
+      "share_pct": 8.91
+    },
+    {
+      "category": "akaryakit",
+      "category_label": "Akaryakıt",
+      "receipt_count": 0,
+      "total_amount": 0.0,
+      "avg_amount": 0.0,
+      "share_pct": 0.0
+    },
+    {
+      "category": "kirtasiye_ofis",
+      "category_label": "Kırtasiye & Ofis",
+      "receipt_count": 0,
+      "total_amount": 0.0,
+      "avg_amount": 0.0,
+      "share_pct": 0.0
+    }
+  ],
+  "daily_spending": [
+    {
+      "date": "09.02.2024",
+      "receipt_count": 1,
+      "total_amount": 1258.69,
+      "cumulative_amount": 1258.69
+    },
+    {
+      "date": "20.02.2024",
+      "receipt_count": 1,
+      "total_amount": 56.25,
+      "cumulative_amount": 1314.94
+    },
+    {
+      "date": "02.04.2024",
+      "receipt_count": 2,
+      "total_amount": 392.66,
+      "cumulative_amount": 1707.6
+    },
+    {
+      "date": "04.04.2024",
+      "receipt_count": 1,
+      "total_amount": 12.62,
+      "cumulative_amount": 1720.22
+    },
+    {
+      "date": "17.04.2024",
+      "receipt_count": 1,
+      "total_amount": 260.0,
+      "cumulative_amount": 1980.22
+    },
+    {
+      "date": "30.04.2024",
+      "receipt_count": 1,
+      "total_amount": 380.5,
+      "cumulative_amount": 2360.72
+    },
+    {
+      "date": "04.05.2024",
+      "receipt_count": 1,
+      "total_amount": 95.0,
+      "cumulative_amount": 2455.72
+    },
+    {
+      "date": "11.06.2024",
+      "receipt_count": 2,
+      "total_amount": 112.94,
+      "cumulative_amount": 2568.66
+    },
+    {
+      "date": "12.06.2024",
+      "receipt_count": 1,
+      "total_amount": 95.0,
+      "cumulative_amount": 2663.66
+    },
+    {
+      "date": "15.06.2024",
+      "receipt_count": 1,
+      "total_amount": 5.35,
+      "cumulative_amount": 2669.01
+    },
+    {
+      "date": "18.06.2024",
+      "receipt_count": 1,
+      "total_amount": 112.25,
+      "cumulative_amount": 2781.26
+    },
+    {
+      "date": "19.06.2024",
+      "receipt_count": 1,
+      "total_amount": 69.0,
+      "cumulative_amount": 2850.26
+    },
+    {
+      "date": "30.06.2024",
+      "receipt_count": 1,
+      "total_amount": 804.15,
+      "cumulative_amount": 3654.41
+    },
+    {
+      "date": "09.07.2024",
+      "receipt_count": 1,
+      "total_amount": 144.99,
+      "cumulative_amount": 3799.4
+    },
+    {
+      "date": "12.07.2024",
+      "receipt_count": 3,
+      "total_amount": 260.72,
+      "cumulative_amount": 4060.12
+    },
+    {
+      "date": "14.07.2024",
+      "receipt_count": 1,
+      "total_amount": 531.03,
+      "cumulative_amount": 4591.15
+    }
+  ],
+  "flagged_or_excluded_records": [
+    {
+      "filename": "IMG-20240712-WA0024.jpg",
+      "date": null,
+      "total_amount": null,
+      "merchant": null,
+      "category": "diger",
+      "status": "missing",
+      "reason": "Toplam tutar OCR/ayrıştırma sonucunda bulunamadı (None/boş)."
+    },
+    {
+      "filename": "IMG-20240712-WA0025.jpg",
+      "date": null,
+      "total_amount": null,
+      "merchant": null,
+      "category": "diger",
+      "status": "missing",
+      "reason": "Toplam tutar OCR/ayrıştırma sonucunda bulunamadı (None/boş)."
+    },
+    {
+      "filename": "IMG_20240619_174133.jpg",
+      "date": "01.02.2024",
+      "total_amount": 8200.0,
+      "merchant": "SuLTAN Bilal peYNiRCiLIk KARAHAN",
+      "category": "market",
+      "status": "outlier",
+      "reason": "Aykırı/hatalı yüksek tutar (8200.00 TL > üst eşik 1299.30 TL; olası OCR rakam kayması)."
+    }
+  ],
+  "generated_charts": {
+    "category_spending": "C:\\Users\\fatih\\Desktop\\fis-okuyucu-analiz\\outputs\\charts\\01_category_spending.png",
+    "daily_spending_trend": "C:\\Users\\fatih\\Desktop\\fis-okuyucu-analiz\\outputs\\charts\\02_daily_spending_trend.png",
+    "ocr_comparison": "C:\\Users\\fatih\\Desktop\\fis-okuyucu-analiz\\outputs\\charts\\03_ocr_comparison.png"
+  }
+}
