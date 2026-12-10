@@ -101,6 +101,10 @@ Tüm parametreler için `python main.py --help` kullanılabilir.
 ### 2) İnteraktif Demo ve Sunum Arayüzü (`app.py`)
 
 ```powershell
+# Önerilen (aktif Python ortamındaki Streamlit'i çalıştırır):
+python -m streamlit run app.py
+
+# Alternatif (PATH üzerindeki streamlit ile):
 streamlit run app.py
 ```
 

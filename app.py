@@ -9,11 +9,10 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Dict, Optional
 
-import cv2
 import matplotlib.pyplot as plt
-import numpy as np
 import pandas as pd
 import streamlit as st
+from PIL import Image, ImageOps
 
 from src.analytics import (
     CATEGORY_LABELS,
@@ -25,7 +24,6 @@ from src.analytics import (
     build_ocr_comparison_chart,
     load_receipt_results,
 )
-from src.preprocessing import read_image_unicode
 
 PROJECT_ROOT = Path(__file__).resolve().parent
 DATA_SAMPLES_DIR = PROJECT_ROOT / "data" / "samples"
@@ -37,17 +35,13 @@ SUMMARY_CSV_PATH = PROJECT_ROOT / "outputs" / "expense_summary.csv"
 SUMMARY_JSON_PATH = PROJECT_ROOT / "outputs" / "expense_summary.json"
 
 
-def _load_rgb_image(path: Path) -> Optional[np.ndarray]:
+def _load_rgb_image(path: Path) -> Optional[Image.Image]:
     """Türkçe karakter içeren dosya yollarından görüntüyü RGB biçiminde güvenli okur."""
     if not path.is_file():
         return None
     try:
-        img = read_image_unicode(path)
-        if img.ndim == 2:
-            return cv2.cvtColor(img, cv2.COLOR_GRAY2RGB)
-        if img.ndim == 3 and img.shape[2] == 4:
-            return cv2.cvtColor(img, cv2.COLOR_BGRA2RGB)
-        return cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
+        with Image.open(path) as img:
+            return ImageOps.exif_transpose(img).convert("RGB")
     except Exception:
         return None
 
